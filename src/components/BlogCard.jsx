@@ -1,6 +1,5 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { formatDate } from '../utils/markdownParser'
 
 const BlogCard = ({ article, size = 'default' }) => {
   const cardClass = size === 'large' 
@@ -28,9 +27,9 @@ const BlogCard = ({ article, size = 'default' }) => {
       )}
       
       <div className={`p-6 ${contentClass}`}>
-        <h2 className={`font-bold text-gray-900 mb-3 leading-tight font-lora ${size === 'large' ? 'text-2xl' : 'text-xl'}`}>
+        <h2 className={`font-bold text-gray-900 mb-3 leading-tight font-heading ${size === 'large' ? 'text-2xl' : 'text-xl'}`}>
           <Link 
-            to={`/post/${article.slug}`}
+            to={`/article/${article.id}`}
             className="hover:text-gray-700 transition-colors duration-200"
           >
             {article.title}
@@ -42,9 +41,15 @@ const BlogCard = ({ article, size = 'default' }) => {
         </p>
         
         <div className="flex items-center text-sm text-gray-500">
-          <time dateTime={article.date}>{formatDate(article.date)}</time>
+          <time dateTime={article.date}>{new Date(article.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
           <span className="mx-2">•</span>
           <span>{article.readingTime}</span>
+          {article.tags && article.tags.length > 0 && (
+            <>
+              <span className="mx-2">•</span>
+              <span>{article.tags[0]}</span>
+            </>
+          )}
         </div>
       </div>
     </article>

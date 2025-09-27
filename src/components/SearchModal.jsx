@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { markdownParser, formatDate } from '../utils/markdownParser'
+import { getAllArticles, searchArticles } from '../articles'
 
 const SearchModal = ({ isOpen, onClose }) => {
   const [searchQuery, setSearchQuery] = useState('')
@@ -31,7 +31,7 @@ const SearchModal = ({ isOpen, onClose }) => {
   const loadAllArticles = async () => {
     try {
       setLoading(true)
-      const articles = await markdownParser.loadAllArticles()
+      const articles = getAllArticles()
       setAllArticles(articles)
     } catch (error) {
       console.error('Failed to load articles for search:', error)
@@ -41,13 +41,7 @@ const SearchModal = ({ isOpen, onClose }) => {
   }
 
   const performSearch = (query) => {
-    const lowercaseQuery = query.toLowerCase()
-    const results = allArticles.filter(article => 
-      article.title.toLowerCase().includes(lowercaseQuery) ||
-      article.excerpt.toLowerCase().includes(lowercaseQuery) ||
-      article.content.toLowerCase().includes(lowercaseQuery) ||
-      article.categories.some(cat => cat.toLowerCase().includes(lowercaseQuery))
-    )
+    const results = searchArticles(query)
     setSearchResults(results)
   }
 
@@ -116,7 +110,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                 {searchResults.map((article, index) => (
                   <Link
                     key={index}
-                    to={`/post/${article.slug}`}
+                    to={`/article/${article.id}`}
                     onClick={handleResultClick}
                     className="block px-6 py-4 hover:bg-gray-50 transition-colors duration-150"
                   >
@@ -129,7 +123,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                         />
                       )}
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-gray-900 font-lora mb-1 line-clamp-2">
+                        <h3 className="text-lg font-semibold text-gray-900 font-heading mb-1 line-clamp-2">
                           {article.title}
                         </h3>
                         <p className="text-gray-600 text-sm line-clamp-2 mb-2">
@@ -137,7 +131,7 @@ const SearchModal = ({ isOpen, onClose }) => {
                         </p>
                         <div className="flex items-center text-xs text-gray-500">
                           <time dateTime={article.date}>
-                            {formatDate(article.date)}
+                            {new Date(article.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                           </time>
                           <span className="mx-2">•</span>
                           <span>{article.readingTime}</span>

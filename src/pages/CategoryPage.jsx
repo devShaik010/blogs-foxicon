@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import BlogCard from '../components/BlogCard'
-import { markdownParser } from '../utils/markdownParser'
+import { getAllArticles } from '../articles'
 
 const CategoryPage = () => {
   const { category } = useParams()
@@ -15,7 +15,10 @@ const CategoryPage = () => {
   const loadCategoryArticles = async () => {
     try {
       setLoading(true)
-      const categoryArticles = await markdownParser.getArticlesByCategory(category)
+      const allArticles = getAllArticles()
+      const categoryArticles = allArticles.filter(article => 
+        article.tags.some(tag => tag.toLowerCase() === category.toLowerCase())
+      )
       setArticles(categoryArticles)
     } catch (error) {
       console.error('Failed to load category articles:', error)

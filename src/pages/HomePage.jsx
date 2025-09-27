@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import BlogCard from '../components/BlogCard'
-import { markdownParser } from '../utils/markdownParser'
+import { getAllArticles, getFeaturedArticles } from '../articles'
 
 const HomePage = () => {
   const [articles, setArticles] = useState([])
@@ -11,15 +11,12 @@ const HomePage = () => {
     loadArticles()
   }, [])
 
-
-
   const loadArticles = async () => {
     try {
       setLoading(true)
-      const [allArticles, featured] = await Promise.all([
-        markdownParser.loadAllArticles(),
-        markdownParser.getFeaturedArticles(3)
-      ])
+      // Load articles from JSX registry
+      const allArticles = getAllArticles()
+      const featured = getFeaturedArticles(3)
       
       setArticles(allArticles)
       setFeaturedArticles(featured)
@@ -48,7 +45,7 @@ const HomePage = () => {
       {/* Hero Section */}
       <section className="border-b border-gray-200 py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold mb-4 font-lora text-gray-900">
+          <h1 className="text-4xl font-bold mb-4 font-heading text-gray-900">
             Foxicon Blog
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">

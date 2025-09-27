@@ -7,26 +7,27 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        'lora': ['Lora', 'serif'],
-        'serif': ['Lora', 'serif'],
+        'serif': ['Crimson Text', 'Playfair Display', 'Georgia', 'Times New Roman', 'serif'],
+        'heading': ['Playfair Display', 'Georgia', 'serif'],
+        'body': ['Crimson Text', 'Georgia', 'serif'],
         'sans': ['Inter', 'sans-serif'],
       },
       typography: {
         DEFAULT: {
           css: {
-            fontFamily: 'Lora, serif',
+            fontFamily: 'Crimson Text, Georgia, serif',
             fontSize: '1.125rem',
             lineHeight: '1.8',
             color: '#374151',
             h1: {
-              fontFamily: 'Lora, serif',
+              fontFamily: 'Playfair Display, Georgia, serif',
               fontWeight: '700',
               fontSize: '2.5rem',
               color: '#111827',
               marginBottom: '1rem',
             },
             h2: {
-              fontFamily: 'Lora, serif',
+              fontFamily: 'Playfair Display, Georgia, serif',
               fontWeight: '600',
               fontSize: '2rem',
               color: '#111827',
