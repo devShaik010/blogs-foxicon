@@ -28,6 +28,8 @@ const BlogCard = ({ article, size = 'default' }) => {
       )}
       
       <div className={`p-6 ${contentClass}`}>
+        
+        
         <h2 className={`font-bold text-gray-900 mb-3 leading-tight font-lora ${size === 'large' ? 'text-2xl' : 'text-xl'}`}>
           <Link 
             to={`/post/${article.slug}`}

@@ -7,10 +7,12 @@ import BlogPost from './pages/BlogPost'
 import CategoryPage from './pages/CategoryPage'
 import AuthorPage from './pages/AuthorPage'
 import AboutPage from './pages/AboutPage'
+import BlogDataProvider from './components/BlogDataProvider'
 
 function App() {
   return (
     <div className="min-h-screen bg-white">
+      <BlogDataProvider>
       <Header />
       <main>
         <Routes>
@@ -22,6 +24,7 @@ function App() {
         </Routes>
       </main>
       <Footer />
+      </BlogDataProvider>
     </div>
   )
 }

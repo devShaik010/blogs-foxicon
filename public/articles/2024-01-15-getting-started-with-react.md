@@ -1,4 +1,4 @@
-# Getting Started with React: A Modern Approach
+# Getting stopped with React: A Modern Approach
 
 ![React Hero Image](https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&h=400&fit=crop)
 

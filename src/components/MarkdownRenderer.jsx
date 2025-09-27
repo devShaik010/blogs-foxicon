@@ -5,6 +5,16 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import 'highlight.js/styles/github-dark.css';
 
+
+import { Children } from "react";
+
+function extractText(children) {
+  return Children.toArray(children).map(c => {
+    if (typeof c === "string") return c;
+    if (typeof c === "number") return String(c);
+    return ""; // ignore objects/nodes
+  }).join("");
+}
 /**
  * Copy Button Component for Code Blocks
  */
@@ -140,11 +150,15 @@ const markdownComponents = {
     if (!inline) {
       return (
         <div className="relative group">
-          <div className="flex items-center justify-between bg-gray-800 px-4 py-2 text-sm">
+          <div className="flex items-center justify-between bg-gray-800 text-sm">
             <span className="text-gray-400">{language || 'code'}</span>
             <CopyButton content={codeContent} />
           </div>
-          <pre className="!mt-0 !rounded-t-none overflow-x-auto" {...props}>
+          <pre className="!mt-0 !rounded-t-none overflow-x-auto"
+          style={{
+            padding:"0",
+          }}
+          {...props}>
             <code className={className} {...props}>
               {children}
             </code>
@@ -155,7 +169,7 @@ const markdownComponents = {
 
     return (
       <code
-        className="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono"
+        className="bg-gray-100 text-gray-800 rounded text-sm font-mono"
         {...props}
       >
         {children}
@@ -166,7 +180,7 @@ const markdownComponents = {
   // Custom blockquote styling
   blockquote({ children }) {
     return (
-      <blockquote className="border-l-4 border-blue-500 pl-6 py-2 my-6 bg-blue-50 italic text-gray-700 rounded-r-lg">
+      <blockquote className="border-l-4 border-blue-500 my-6 bg-blue-50 italic text-gray-700 rounded-r-lg">
         {children}
       </blockquote>
     );
@@ -187,7 +201,7 @@ const markdownComponents = {
             {...props}
           />
           {alt && (
-            <p className="text-sm text-gray-500 mt-2 italic">{alt}</p>
+            <figcaption className="text-sm text-gray-500 mt-2 italic">{alt}</figcaption>
           )}
         </div>
         
@@ -308,13 +322,38 @@ const markdownComponents = {
 /**
  * Main Markdown Renderer Component
  */
-const MarkdownRenderer = ({ content, title, showShare = true }) => {
+const MarkdownRenderer = ({ content, title, showShare = true, showTopShare = false }) => {
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+
+  const stripLeadingTitle = (rawContent, headingTitle) => {
+    if (!rawContent) return rawContent;
+    const trimmed = rawContent.replace(/^\uFEFF/, '');
+    const lines = trimmed.replace(/^\s+/, '').split('\n');
+    if (lines.length === 0) return rawContent;
+
+    const firstLine = lines[0];
+    const normalizedFirst = firstLine.replace(/^#+\s*/, '').trim();
+    const normalizedTitle = (headingTitle || '').trim();
+
+    if (normalizedTitle && normalizedFirst.toLowerCase() === normalizedTitle.toLowerCase()) {
+      // remove the first line (the duplicate title)
+      let startIndex = 1;
+      // also remove a following empty line if present for cleaner spacing
+      if (lines[startIndex] !== undefined && lines[startIndex].trim() === '') {
+        startIndex += 1;
+      }
+      return lines.slice(startIndex).join('\n');
+    }
+
+    return rawContent;
+  };
+
+  const cleanedContent = stripLeadingTitle(content, title);
 
   return (
     <div className="max-w-4xl mx-auto">
-      {/* Share button at the top */}
-      {showShare && (
+      {/* Share button at the top (optional) */}
+      {showTopShare && (
         <div className="flex justify-end mb-6">
           <ShareButton title={title} url={currentUrl} />
         </div>
@@ -327,7 +366,7 @@ const MarkdownRenderer = ({ content, title, showShare = true }) => {
           rehypePlugins={[rehypeHighlight, rehypeRaw]}
           components={markdownComponents}
         >
-          {content}
+          {cleanedContent}
         </ReactMarkdown>
       </div>
 
